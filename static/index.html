@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XEQT Tracker</title>
+<meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="XEQT">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%230053A6'/%3E%3Crect x='3.5' y='4' width='9' height='2' fill='%23fff'/%3E%3Crect x='5' y='7' width='6' height='2' fill='%23fff' opacity='.6'/%3E%3Crect x='6.5' y='10' width='3' height='2' fill='%23ffc412'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" data-goto="overview" aria-label="XEQT tracker — go to overview">
+      <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="wordmark" aria-hidden="true"><b>xeq<span>t</span></b><small>tracker</small></div>
+    </a>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-view="overview" aria-selected="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 15l4-5 3 3 4-6 3 4"/><path d="M3 17.5h14"/></svg><span>Overview</span></button>
+      <button class="tab" role="tab" data-view="performance" aria-selected="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 17V11M8 17V6M12 17V9M16 17V3"/></svg><span>Performance</span></button>
+      <button class="tab" role="tab" data-view="holdings" aria-selected="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 3v7l5 4.5"/></svg><span>Holdings</span></button>
+      <button class="tab" role="tab" data-view="forecast" aria-selected="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 14l5-4 3 2 6-6"/><path d="M11 12l6-2M11 12l6 4" stroke-dasharray="2 2"/></svg><span>Forecast</span></button>
+      <button class="tab" role="tab" data-view="news" aria-selected="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M6 8h8M6 11h8M6 13.5h5"/></svg><span>News</span></button>
+    </nav>
+    <div class="ticker" aria-live="polite">
+      <span class="mono muted tk-sym">XEQT.TO</span>
+      <span class="px num" id="tk-px">—</span>
+      <span class="chg num" id="tk-chg"></span>
+    </div>
+    <button class="icon-btn" id="refresh" aria-label="Refresh data" title="Refresh">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"/></svg>
+    </button>
+    <button class="icon-btn" id="theme" aria-label="Toggle dark mode" title="Theme">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5Z"/></svg>
+    </button>
+    <div class="clock" aria-label="Date, time and TSX market status">
+      <time class="clock-time num" id="clock-time"></time>
+      <span class="clock-mkt" id="clock-mkt"><i class="mkt-dot" aria-hidden="true"></i><span id="clock-mkt-text"></span></span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- =========================================================== OVERVIEW -->
+<section class="view active" id="view-overview" role="tabpanel">
+
+  <div class="card hero">
+    <div class="hero-price">
+      <div class="name" id="fund-name">iShares Core Equity ETF Portfolio</div>
+      <div class="big num" id="hero-px"><span class="skeleton" style="display:inline-block;width:160px;height:44px"></span></div>
+      <div class="chg num" id="hero-chg"></div>
+      <div class="asof" id="hero-asof"></div>
+      <div style="margin-top:14px">
+        <div class="ctl-label">52-week range</div>
+        <div class="range"><div class="fill" id="r52-fill"></div><div class="dot" id="r52-dot"></div></div>
+        <div class="range-labels num"><span id="r52-lo">—</span><span id="r52-hi">—</span></div>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="left"><span class="chip">01</span><span class="card-title">Price history</span></div>
+      <span class="card-label" id="hist-label">Since inception · Aug 2019</span>
+    </div>
+    <div class="controls">
+      <div class="seg" id="range-seg" role="group" aria-label="Time range">
+        <button data-r="1M">1M</button><button data-r="3M">3M</button><button data-r="6M">6M</button>
+        <button data-r="YTD">YTD</button><button data-r="1Y">1Y</button><button data-r="3Y">3Y</button>
+        <button data-r="5Y">5Y</button><button data-r="MAX" aria-pressed="true">MAX</button>
+      </div>
+      <div class="seg" id="mode-seg" role="group" aria-label="Chart mode">
+        <button data-m="price" aria-pressed="true">Price</button>
+        <button data-m="growth">Growth of $10k</button>
+        <button data-m="pct">% return</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="opt-total" checked> Reinvest distributions</label>
+      <label class="toggle"><input type="checkbox" id="opt-ma"> 50/200-day avg</label>
+      <label class="toggle"><input type="checkbox" id="opt-log"> Log scale</label>
+    </div>
+    <div class="controls" style="gap:8px">
+      <span class="ctl-label">Compare</span>
+      <div id="bench-pills" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+    <div class="chart-wrap"><canvas id="price-chart" aria-label="XEQT price history chart" role="img"></canvas></div>
+    <div class="legend" id="price-legend"></div>
+    <div class="range-stats" id="range-stats"></div>
+  </div>
+
+  <div class="grid g-3-1">
+    <div class="card">
+      <div class="card-head">
+        <div class="left"><span class="chip">02</span><span class="card-title">What moved XEQT last session</span></div>
+        <span class="card-label">Contribution, basis points</span>
+      </div>
+      <div class="card-body">
+        <div class="ctl-label" style="margin-bottom:8px">By underlying fund</div>
+        <div id="fund-contrib"><div class="skeleton" style="height:120px"></div></div>
+        <div class="grid g-2" style="margin-top:22px;gap:24px">
+          <div><div class="ctl-label" style="margin-bottom:8px">Biggest lifts · top 40 holdings</div><div id="lifts"></div></div>
+          <div><div class="ctl-label" style="margin-bottom:8px">Biggest drags · top 40 holdings</div><div id="drags"></div></div>
+        </div>
+      </div>
+      <div class="card-foot">Contribution = holding weight × its last-session move (local currency). 100 bps = 1%. Currency moves aren't included, so the sum is an approximation.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="left"><span class="chip">03</span><span class="card-title">My position</span></div>
+        <span class="card-label">Saved in this browser</span>
+      </div>
+      <div class="card-body">
+        <div class="pos-form">
+          <label><span class="ctl-label">Units held</span><input class="field num" id="pos-units" type="number" min="0" step="1" placeholder="e.g. 250"></label>
+          <label><span class="ctl-label">Total paid</span><input class="field num" id="pos-total" type="number" min="0" step="0.01" placeholder="e.g. 8025"></label>
+          <label><span class="ctl-label">Avg cost / unit</span><input class="field num" id="pos-cost" type="number" min="0" step="0.0001" placeholder="e.g. 32.10"></label>
+        </div>
+        <div class="pos-out" id="pos-out"></div>
+        <div id="pos-look" style="margin-top:18px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g-2">
+    <div class="card">
+      <div class="card-head">
+        <div class="left"><span class="chip">04</span><span class="card-title">Asset allocation</span></div>
+        <span class="card-label" id="alloc-asof"></span>
+      </div>
+      <div class="card-body" id="alloc"><div class="skeleton" style="height:180px"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="left"><span class="chip">05</span><span class="card-title">Latest on XEQT</span></div>
+        <button class="link-btn" data-goto="news">All news →</button>
+      </div>
+      <div class="news-list" id="news-preview"><div class="card-body"><div class="skeleton" style="height:180px"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== PERFORMANCE -->
+<section class="view" id="view-performance" role="tabpanel">
+  <div>
+    <div class="eyebrow">Performance since inception</div>
+  </div>
+  <div class="card"><div class="tiles" id="perf-tiles"></div></div>
+
+  <div class="grid g-2">
+    <div class="card">
+      <div class="card-head">
+        <div class="left"><span class="chip">06</span><span class="card-title">Calendar-year returns</span></div>
+        <span class="card-label">* partial year</span>
+      </div>
+      <div class="chart-wrap sm"><canvas id="annual-chart" role="img" aria-label="Annual returns bar chart"></canvas></div>
+      <div class="legend"><span><i class="box" style="background:var(--s1)"></i>Total return (distributions reinvested)</span><span><i class="box" style="background:var(--s2)"></i>Price only</span></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="left"><span class="chip">07</span><span class="card-title">Drawdown from peak</span></div>
+        <span class="card-label" id="dd-label"></span>
+      </div>
+      <div class="chart-wrap sm"><canvas id="dd-chart" role="img" aria-label="Drawdown chart"></canvas></div>
+      <div class="card-foot">How far XEQT's total-return value sat below its previous high on each day.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="left"><span class="chip">08</span><span class="card-title">Monthly returns</span></div>
+      <span class="card-label">Total return, %</span>
+    </div>
+    <div class="card-body table-wrap" id="heatmap"></div>
+  </div>
+
+  <div class="grid g-2">
+    <div class="card">
+      <div class="card-head">
+        <div class="left"><span class="chip">09</span><span class="card-title">Rolling 1-year return</span></div>
+        <span class="card-label">Trailing 252 trading days</span>
+      </div>
+      <div class="chart-wrap sm"><canvas id="roll-chart" role="img" aria-label="Rolling one-year return chart"></canvas></div>
+      <div class="card-foot" id="roll-foot"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="left"><span class="chip">10</span><span class="card-title">Distributions</span></div>
+        <span class="card-label" id="dist-label"></span>
+      </div>
+      <div class="chart-wrap sm"><canvas id="dist-chart" role="img" aria-label="Distributions per unit chart"></canvas></div>
+      <div class="card-foot" id="dist-foot"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="left"><span class="chip">11</span><span class="card-title">Distribution history</span></div>
+      <span class="card-label">Per unit, CAD</span>
+    </div>
+    <div class="table-wrap" style="max-height:360px;overflow-y:auto"><table id="dist-table"></table></div>
+  </div>
+</section>
+
+<!-- =========================================================== HOLDINGS -->
+<section class="view" id="view-holdings" role="tabpanel">
+  <div class="card"><div class="tiles" id="conc-tiles"></div></div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="left"><span class="chip">12</span><span class="card-title">Underlying funds</span></div>
+      <span class="card-label">XEQT is a fund of ETFs · total return</span>
+    </div>
+    <div class="table-wrap"><table id="funds-table"></table></div>
+  </div>
+
+  <div class="grid g-3">
+    <div class="card">
+      <div class="card-head"><div class="left"><span class="chip">13</span><span class="card-title">Sectors</span></div><span class="card-label">Look-through</span></div>
+      <div class="card-body hbars" id="sectors"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="left"><span class="chip">14</span><span class="card-title">Countries</span></div><span class="card-label">Top 15</span></div>
+      <div class="card-body hbars" id="countries"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="left"><span class="chip">15</span><span class="card-title">Currencies</span></div><span class="card-label">Trading currency</span></div>
+      <div class="card-body hbars" id="currencies"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="left"><span class="chip">16</span><span class="card-title">Every company XEQT owns</span></div>
+      <span class="card-label" id="h-asof"></span>
+    </div>
+    <div class="controls">
+      <input class="field" id="h-search" type="search" placeholder="Search company or ticker" aria-label="Search holdings" style="width:240px">
+      <select class="field" id="h-sector" aria-label="Filter by sector"><option value="">All sectors</option></select>
+      <select class="field" id="h-country" aria-label="Filter by country"><option value="">All countries</option></select>
+      <span class="muted" id="h-count" style="font-size:12.5px;margin-left:auto"></span>
+    </div>
+    <div class="table-wrap"><table id="h-table"></table></div>
+    <div class="pager" id="h-pager"></div>
+  </div>
+
+  <div class="card" id="changes-card">
+    <div class="card-head">
+      <div class="left"><span class="chip">17</span><span class="card-title">Holdings changes</span></div>
+      <span class="card-label" id="changes-label"></span>
+    </div>
+    <div class="card-body" id="changes"></div>
+  </div>
+</section>
+
+<!-- =========================================================== FORECAST -->
+<section class="view" id="view-forecast" role="tabpanel">
+  <div class="card">
+    <div class="card-head">
+      <div class="left"><span class="chip">19</span><span class="card-title">Price forecast</span></div>
+      <span class="card-label" id="fc-label"></span>
+    </div>
+    <div class="controls">
+      <span class="ctl-label">Expected return</span>
+      <div class="seg" id="fc-preset" role="group" aria-label="Expected return assumption"></div>
+      <label class="toggle">Custom <input class="field num" id="fc-ret" type="number" step="0.5" min="-20" max="30" style="width:76px"> % / yr</label>
+      <label class="toggle">Volatility <input class="field num" id="fc-vol" type="number" step="0.5" min="1" max="60" style="width:76px"> %</label>
+    </div>
+    <div class="controls">
+      <span class="ctl-label">Chart horizon</span>
+      <div class="seg" id="fc-h" role="group" aria-label="Chart horizon">
+        <button data-m="3">3M</button><button data-m="6">6M</button><button data-m="12">1Y</button>
+        <button data-m="24">2Y</button><button data-m="36">3Y</button><button data-m="60" aria-pressed="true">5Y</button>
+      </div>
+    </div>
+    <div class="chart-wrap"><canvas id="fc-chart" role="img" aria-label="Forecast fan chart with bullish, base and bearish paths"></canvas></div>
+    <div class="legend">
+      <span><i style="background:var(--up)"></i>Bullish · 90th percentile</span>
+      <span><i style="background:var(--s1)"></i>Base · median</span>
+      <span><i style="background:var(--down)"></i>Bearish · 10th percentile</span>
+      <span><i class="box" style="background:var(--brand-soft)"></i>Middle 50% of outcomes</span>
+      <span><i style="background:var(--muted)"></i>Actual price</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="left"><span class="chip">20</span><span class="card-title">Scenarios by horizon</span></div>
+      <span class="card-label" id="fc-table-label"></span>
+    </div>
+    <div class="table-wrap"><table id="fc-table"></table></div>
+    <div class="card-foot" id="fc-foot"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="left"><span class="chip">21</span><span class="card-title">How this forecast works</span></div>
+      <span class="card-label">Read before relying on it</span>
+    </div>
+    <div class="card-body summary-text" id="fc-method"></div>
+  </div>
+</section>
+
+<!-- =========================================================== NEWS -->
+<section class="view" id="view-news" role="tabpanel">
+  <div class="card">
+    <div class="card-head">
+      <div class="left"><span class="chip">18</span><span class="card-title">News affecting XEQT</span></div>
+      <span class="card-label">Google News · refreshed every 15 min</span>
+    </div>
+    <div class="controls">
+      <div class="seg" id="news-seg" role="group" aria-label="News topic">
+        <button data-t="xeqt" aria-pressed="true">XEQT</button>
+        <button data-t="holdings">Top holdings</button>
+        <button data-t="canada">Canada &amp; TSX</button>
+        <button data-t="global">Global markets</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="news-only"> Only headlines naming a holding</label>
+    </div>
+    <div class="news-list" id="news-list"></div>
+  </div>
+  <div class="foot">The gold tag is the share of XEQT held in the companies a headline names. Click a company tag to open it.</div>
+</section>
+
+<footer class="card sources" id="sources" style="margin-top:24px">
+  <div class="card-head">
+    <div class="left"><span class="chip">src</span><span class="card-title">Sources</span></div>
+    <span class="card-label">Not investment advice</span>
+  </div>
+  <ul class="src-list">
+    <li><a href="https://finance.yahoo.com/quote/XEQT.TO/" target="_blank" rel="noopener noreferrer">Yahoo Finance — XEQT.TO</a><span>Quote, price history since 2019, distributions, fund facts, comparison funds and company data. Delayed ~15 minutes.</span></li>
+    <li><a href="https://www.blackrock.com/ca/investors/en/products/309480/ishares-core-equity-etf-portfolio" target="_blank" rel="noopener noreferrer">iShares Canada — XEQT fund page</a><span>Official fund documents, fees and methodology.</span></li>
+    <li><a href="https://www.blackrock.com/ca/investors/en/products/309480/ishares-core-equity-etf-portfolio/1464253357814.ajax?fileType=csv&amp;fileName=XEQT_holdings&amp;dataType=fund" target="_blank" rel="noopener noreferrer">iShares — XEQT holdings file (CSV)</a><span>Underlying ETFs and the full look-through list of companies, sectors, countries and currencies. Updated each business day.</span></li>
+    <li><a href="https://news.google.com/search?q=XEQT&amp;hl=en-CA&amp;gl=CA&amp;ceid=CA%3Aen" target="_blank" rel="noopener noreferrer">Google News</a><span>Headlines for XEQT, top holdings, Canadian and global markets. Each links to the original publisher.</span></li>
+    <li><a href="https://github.com/ranaroussi/yfinance" target="_blank" rel="noopener noreferrer">yfinance</a><span>Open-source library used to read Yahoo Finance data.</span></li>
+    <li><a href="https://www.chartjs.org/" target="_blank" rel="noopener noreferrer">Chart.js</a><span>Charting library.</span></li>
+  </ul>
+</footer>
+</main>
+
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Company details" aria-hidden="true">
+  <div class="drawer-head">
+    <div><div class="eyebrow" id="d-eyebrow"></div><h2 id="d-title"></h2></div>
+    <button class="icon-btn" id="d-close" aria-label="Close details">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </div>
+  <div id="d-body"></div>
+</aside>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
